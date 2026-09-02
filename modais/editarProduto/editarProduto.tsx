@@ -18,7 +18,8 @@ export default function EditarProduto({ sair, produtoSelecionado, atualizarLista
         nome: produtoSelecionado.nome,
         preco_custo: produtoSelecionado.preco_custo,
         preco_venda: produtoSelecionado.preco_venda,
-        obs: produtoSelecionado.obs ?? ''
+        obs: produtoSelecionado.obs ?? '',
+        descricao: produtoSelecionado.descricao ?? ''
     })
 
     const [loading, setLoading] = useState(false)
@@ -33,7 +34,8 @@ export default function EditarProduto({ sair, produtoSelecionado, atualizarLista
                 nome: produto.nome,
                 valor: produto.preco_venda,
                 custo: produto.preco_custo,
-                obs: produto.obs || undefined
+                obs: produto.obs || undefined,
+                descricao: produto.descricao || undefined
             }
 
             setLoading(true)
@@ -115,7 +117,17 @@ export default function EditarProduto({ sair, produtoSelecionado, atualizarLista
                             obs: e.target.value
                         }))}
                         type="text"
-                        placeholder="Opcional..." />
+                        placeholder="Opcional... (selo exibido sobre a foto)" />
+                </label>
+
+                <label>Descrição
+                    <textarea
+                        value={produto.descricao ?? ''}
+                        onChange={(e) => setProduto((prev) => ({
+                            ...prev,
+                            descricao: e.target.value
+                        }))}
+                        placeholder="Opcional... (texto exibido no catálogo do site)" />
                 </label>
 
                 <button type="submit">Alterar!!</button>

@@ -18,6 +18,7 @@ export default function CadastrarProduto({ sair, atualizarProduto }: CadastrarPr
     const [custoProduto, setCustoProduto] = useState<number | undefined>()
     const [valorProduto, setValorProduto] = useState<number | undefined>()
     const [obsProduto, setObsProduto] = useState('')
+    const [descricaoProduto, setDescricaoProduto] = useState('')
 
     const cadastrar = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -34,7 +35,8 @@ export default function CadastrarProduto({ sair, atualizarProduto }: CadastrarPr
                 nome: nomeProduto,
                 valor: valorProduto,
                 custo: custoProduto,
-                obs: obsProduto || undefined
+                obs: obsProduto || undefined,
+                descricao: descricaoProduto || undefined
             })
 
             Swal.fire('Boa!', 'Produto cadastrado com sucesso!', 'success')
@@ -46,6 +48,7 @@ export default function CadastrarProduto({ sair, atualizarProduto }: CadastrarPr
             setCustoProduto(undefined)
             setValorProduto(undefined)
             setObsProduto('')
+            setDescricaoProduto('')
 
             sair()
 
@@ -105,7 +108,14 @@ export default function CadastrarProduto({ sair, atualizarProduto }: CadastrarPr
                             value={obsProduto}
                             onChange={(e) => setObsProduto(e.target.value)}
                             type="text"
-                            placeholder="Opcional..." />
+                            placeholder="Opcional... (selo exibido sobre a foto)" />
+                    </label>
+
+                    <label>Descrição
+                        <textarea
+                            value={descricaoProduto}
+                            onChange={(e) => setDescricaoProduto(e.target.value)}
+                            placeholder="Opcional... (texto exibido no catálogo do site)" />
                     </label>
 
                     <button type="submit">Cadastrar!</button>

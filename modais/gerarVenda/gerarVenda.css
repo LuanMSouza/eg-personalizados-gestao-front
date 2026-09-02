@@ -1,18 +1,30 @@
 /* --- Base e Containers --- */
 
 .orcamentoContainer {
-    width: 50vw;
+    width: 620px;
+    max-width: 100%;
     margin-top: 10px;
-    border-radius: 10px;
-    padding-right: 20px;
-    max-height: 65vh;
-    overflow-y: scroll;
+    padding-right: 14px;
+    max-height: 68vh;
+    overflow-y: auto;
     overflow-x: hidden;
-    box-sizing: content-box;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
 }
 
 .orcamentoContainer h4 {
-    font-size: 1.5rem;
+    font-size: 1.05rem;
+    color: var(--gray-900);
+    font-weight: 700;
+    margin: 0 0 .9rem 0;
+}
+
+.blocoForm {
+    background-color: var(--bg-app);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.2rem;
 }
 
 
@@ -20,9 +32,8 @@
 
 .tabela {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
 
 
@@ -33,17 +44,27 @@
     display: flex;
     flex-direction: column;
     margin: 0;
-    font-size: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray-700);
+    gap: 4px;
 }
 
 .tabela input, .tabela select, .tabela textarea {
-    width: 90%;
-    padding: 5px 10px;
+    width: 100%;
+    padding: 8px 10px;
     outline: none;
-    background-color: rgb(237, 206, 255);
-    border: none;
-    border-radius: 10px;
-    font-size: 18px;
+    background-color: var(--pink-pale);
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--gray-900);
+    transition: border-color .2s;
+}
+
+.tabela input:focus, .tabela select:focus, .tabela textarea:focus {
+    border-color: var(--pink-primary);
 }
 
 .tabela input:disabled {
@@ -59,7 +80,7 @@
 
 .qvt {
     display: grid;
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 5px;
 }
 
@@ -71,6 +92,7 @@
 .entrega {
     display: flex;
     width: 100%;
+    align-items: center;
     gap: 10px;
 }
 
@@ -81,20 +103,21 @@
     display: grid;
     width: 100%;
     grid-template-columns: 30% 1fr 1fr 1fr 1fr 2fr auto;
-    padding: 2.5px 10px;
-    border-radius: 10px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    align-items: center;
 }
 
 .produto-adicionado:hover {
-    background: rgba(255, 199, 208, 0.5);
+    background: var(--pink-soft);
 }
 
 .btn-excluir {
-    width: 20px;
-    height: 20px;
-    border: 1px solid red;
-    background-color: rgba(255, 0, 0, 0.7);
-    border-radius: 5px;
+    width: 22px;
+    height: 22px;
+    border: none;
+    background-color: #E05B5B;
+    border-radius: 50%;
     font-weight: bold;
     color: white;
     cursor: pointer;
@@ -109,28 +132,40 @@
 
 .adc-produto {
     grid-column: span 2;
-    background-color: pink;
+    background-color: var(--white);
+    border: 2px solid var(--pink-primary);
+    color: var(--pink-primary);
     width: 100%;
     padding: 10px;
-    border: none;
-    border-radius: 10px;
-    font-size: 18px;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
-    color: #333;
-    transition: 0.3s;
+    transition: 0.2s;
+}
+
+.adc-produto:hover {
+    background-color: var(--pink-primary);
+    color: white;
 }
 
 #gerar {
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     margin: 20px 0;
-    background-color: palevioletred;
+    background-color: var(--pink-primary);
     border: none;
-    border-radius: 10px;
-    font-size: 24px;
+    border-radius: var(--radius-sm);
+    font-size: 20px;
+    font-weight: 700;
     color: white;
     cursor: pointer;
-    box-shadow: 5px 5px 10px rgba(0, 0, 0, .5);
+    box-shadow: var(--shadow-md);
+    transition: .2s;
+}
+
+#gerar:hover {
+    background-color: var(--pink-primary-dark);
 }
 
 .ProdutoExibir {
@@ -147,25 +182,19 @@
     .orcamentoContainer {
         width: 90vw !important;
         padding: 0 10px !important;
-        /* Padding igual dos dois lados */
         box-sizing: border-box;
-        /* Garante que o padding não aumente o width */
         overflow-x: hidden;
-        /* Evita scroll lateral no modal inteiro */
     }
     .produto-adicionado {
-        /* MORTE AO GRID DE 7 COLUNAS NO MOBILE */
         display: flex !important;
         flex-wrap: wrap;
-        /* Faz os itens caírem para a linha de baixo se não couberem */
         gap: 10px;
         padding: 10px 0 !important;
-        border-bottom: 1px solid pink;
+        border-bottom: 1px solid var(--gray-300);
     }
     .produto-adicionado p {
         margin: 0;
         font-size: 14px;
-        /* Diminuir a fonte ajuda muito */
     }
     .ProdutoExibir {
         width: 100% !important;

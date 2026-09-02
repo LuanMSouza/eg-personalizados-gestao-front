@@ -1,25 +1,31 @@
-.tabelaLista, .tabela {
-    border: 1px solid gray;
-    border-radius: 10px;
+.tabelaLista {
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
     width: 50vw;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-sm);
     max-height: 400px;
     overflow-y: auto;
     overflow-x: hidden;
 }
 
 .linha {
-    padding: 3px 5px;
+    padding: 10px 14px;
     display: grid;
     width: 100%;
     grid-template-columns: 10% 70% 20%;
-    transition: .3s;
+    transition: .15s;
     cursor: pointer;
     align-items: center;
+    border-bottom: 1px solid var(--gray-300);
+    color: var(--gray-700);
+}
+
+.linha:last-child {
+    border-bottom: none;
 }
 
 .linha:hover {
-    background-color: pink;
+    background-color: var(--pink-soft);
 }
 
 .linha:nth-child(2) {
@@ -29,7 +35,9 @@
 
 .vazio {
     padding: 1rem;
-    font-size: 20px;
+    font-size: 16px;
+    color: var(--gray-500);
+    text-align: center;
 }
 
 
@@ -40,16 +48,26 @@
     display: flex;
     flex-direction: column;
     margin: 1rem 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-700);
+    gap: 4px;
 }
 
 .filtro input {
     width: 70%;
-    padding: 10px 1rem;
-    border-radius: 10px;
-    border: 2px solid pink;
-    background-color: rgba(255, 192, 203, 0.5);
-    font-size: 17px;
+    padding: 9px 14px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--gray-300);
+    background-color: white;
+    font-size: 15px;
+    font-weight: 400;
     outline: none;
+    transition: border-color .2s;
+}
+
+.filtro input:focus {
+    border-color: var(--pink-primary);
 }
 
 
@@ -60,19 +78,15 @@
         width: 100%;
         max-height: 300px;
         overflow-y: auto;
-        /* Scroll vertical para a lista */
         overflow-x: auto;
-        /* Scroll horizontal quando a linha for larga */
         display: block;
-        /* Garante que o overflow funcione corretamente */
     }
     .linha {
-        /* Define larguras fixas ou mínimas para as colunas */
-        /* Isso impede que elas esmaguem e força o scroll lateral */
         grid-template-columns: 50px 250px 80px;
         width: max-content;
-        /* Força a linha a ter a largura total do conteúdo */
         min-width: 100%;
-        /* Garante que ocupe pelo menos o espaço visível */
+    }
+    .filtro input {
+        width: 100%;
     }
 }

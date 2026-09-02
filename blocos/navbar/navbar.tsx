@@ -14,8 +14,13 @@ export default function NavBar() {
 
     return (
         <nav>
-
-            <img src={imagem} alt="Logo" />
+            <div className="marca">
+                <img src={imagem} alt="Logo" />
+                <div className="textoMarca">
+                    <strong>EG Personalizados</strong>
+                    <span>Painel de gestão</span>
+                </div>
+            </div>
 
             <button
                 onClick={sair}

@@ -1,40 +1,106 @@
+.containerImagens {
+    width: 70vw;
+    max-width: 900px;
+}
+
+.scrollImagens {
+    max-height: 75vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+}
+
+.subtituloModal {
+    text-align: center;
+    color: var(--gray-500);
+    font-size: 14px;
+    margin-top: 4px;
+    margin-bottom: 1.5rem;
+}
+
 .adicionarImagem {
-    margin-top: 5px;
     display: grid;
-    grid-template-columns: 1fr 1fr 2fr;
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 1.5rem;
     width: 100%;
-    gap: 10px;
+    align-items: stretch;
+}
+
+.camposUpload {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
     & label {
         display: flex;
         flex-direction: column;
-        & select, input {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        gap: 4px;
+        & select, & input[type="file"] {
             width: 100%;
-            background-color: rgb(255, 192, 227);
-            padding: 5px 10px;
-            border: 2px solid rgb(255, 151, 169);
-            border-radius: 10px;
+            background-color: var(--pink-pale);
+            padding: 9px 10px;
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
             outline: none;
+            font-size: 14px;
+            font-weight: 400;
         }
     }
     & #uparImg {
-        grid-column: span 3;
-        width: 80%;
-        background-color: pink;
-        padding: 10px;
-        border: 2px solid rgb(255, 151, 169);
-        font-size: 20px;
-        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--pink-primary);
+        color: white;
+        padding: 12px;
+        border: none;
+        font-size: 15px;
+        font-weight: 700;
+        border-radius: var(--radius-sm);
         cursor: pointer;
-        box-shadow: 5px 5px 5px rgba(0, 0, 0, .5);
+        box-shadow: var(--shadow-sm);
+        transition: .2s;
+        margin-top: .3rem;
+        &:hover {
+            background-color: var(--pink-primary-dark);
+        }
     }
 }
 
+.previewUpload {
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-app);
+    & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.previewVazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--gray-500);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .divisor {
-    margin: 2rem;
+    margin: 1.6rem 0 1rem;
     position: relative;
     & div {
         height: 1px;
-        background-color: pink;
+        background-color: var(--gray-300);
         width: 100%
     }
     & p {
@@ -42,129 +108,124 @@
         top: 50%;
         left: 50%;
         background-color: white;
-        padding: 5px 20px;
+        padding: 4px 16px;
         transform: translate(-50%, -50%);
-        font-size: 20px;
-        color: #999
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: .03em;
     }
+}
+
+.filtroImagens {
+    display: block;
+    margin-bottom: 1rem;
+    & input {
+        width: 100%;
+        padding: 9px 14px;
+        border-radius: var(--radius-full);
+        border: 2px solid var(--gray-300);
+        outline: none;
+        font-size: 14px;
+        transition: border-color .2s;
+        &:focus {
+            border-color: var(--pink-primary);
+        }
+    }
+}
+
+.vazioImagens {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 2rem;
+    color: var(--gray-500);
 }
 
 .imagensNoBanco {
     display: grid;
-    max-width: 80vw;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
     & .card {
-        border: 1px solid gray;
-        border-radius: 10px;
+        position: relative;
+        min-width: 0;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
         overflow: hidden;
-        padding-bottom: 10px;
-        box-shadow: 2px 2px 5px;
+        background-color: white;
+        box-shadow: var(--shadow-sm);
         & img {
             width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+        & p {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            padding: 6px 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
     }
+}
+
+.btnExcluirImagem {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #D33;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transition: .15s;
+}
+
+.card:hover .btnExcluirImagem {
+    opacity: 1;
+}
+
+.btnExcluirImagem:hover {
+    background-color: #D33;
+    color: white;
 }
 
 @media screen and (max-width: 1000px) {
+    .containerImagens {
+        width: 92vw;
+    }
     .adicionarImagem {
-        grid-template-columns: 1fr 1fr;
-        & label.imagem {
-            grid-column: span 2;
-            width: 50%;
-        }
-        & label {
-            width: 100%;
-        }
-        & #uparImg {
-            grid-column: span 3;
-            width: 80%;
-            background-color: pink;
-            padding: 10px;
-            border: 2px solid rgb(255, 151, 169);
-            font-size: 20px;
-            border-radius: 10px;
-            cursor: pointer;
-            box-shadow: 5px 5px 5px rgba(0, 0, 0, .5);
-        }
+        grid-template-columns: minmax(0, 1fr);
     }
-    .divisor {
-        margin: 2rem;
-        position: relative;
-        & div {
-            height: 1px;
-            background-color: pink;
-            width: 100%
-        }
-        & p {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            background-color: white;
-            padding: 5px 20px;
-            transform: translate(-50%, -50%);
-            font-size: 15px;
-            color: #999
-        }
+    .previewUpload {
+        min-height: 140px;
     }
     .imagensNoBanco {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
-@media screen and (max-width: 800px) {
+@media screen and (max-width: 700px) {
     .imagensNoBanco {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
-@media screen and (max-width: 600px) {
-    .imagensNoBanco {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-@media screen and (max-width: 400px) {
-    .imagensNoBanco {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media screen and (max-width: 300px) {
-    .imagensNoBanco {
-        grid-template-columns: repeat(1, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
 @media screen and (max-width: 450px) {
-    .adicionarImagem {
-        grid-template-columns: 1fr;
-        & #uparImg {
-            grid-column: span 1;
-            width: 100%;
-        }
-        & label.imagem {
-            grid-column: span 1;
-            width: 100%;
-        }
+    .imagensNoBanco {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .divisor {
-        margin: 2rem;
-        position: relative;
-        & div {
-            height: 1px;
-            background-color: pink;
-            width: 100%
-        }
-        & p {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            background-color: white;
-            padding: 5px 20px;
-            transform: translate(-50%, -50%);
-            font-size: 10px;
-            color: #999
-        }
+    .btnExcluirImagem {
+        opacity: 1;
     }
 }

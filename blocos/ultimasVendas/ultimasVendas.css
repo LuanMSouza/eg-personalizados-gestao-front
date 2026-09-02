@@ -1,142 +1,232 @@
+.ultimasVendas {
+    width: var(--content-width);
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem 3rem;
+
+    & h2 {
+        text-align: left;
+        color: var(--gray-900);
+        font-weight: 700;
+        font-size: 1.4rem;
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+    }
+}
+
+.vazioVendas {
+    text-align: center;
+    color: var(--gray-500);
+    background-color: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 2rem;
+}
+
+.tabelaUltimasVendas,
+.tabelaUltimosOrcamentos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cartaoVenda {
+    background-color: white;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    transition: box-shadow .15s;
+    width: 100%;
+    min-width: 0;
+}
+
+.cartaoVenda:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.infoCartao {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.idCliente {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    width: 100%;
+}
+
+.idVenda {
+    color: var(--gray-500);
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.nomeCliente {
+    font-weight: 700;
+    color: var(--gray-900);
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.valorVenda {
+    font-weight: 700;
+    color: var(--pink-primary);
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.selosCartao {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--gray-500);
+}
+
+.acoesCartao {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.badgeStatus {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    border: none;
+    cursor: pointer;
+    transition: .15s;
+    white-space: nowrap;
+    background-color: var(--gray-300);
+    color: var(--gray-700);
+}
+
+.badgeStatus.pendente {
+    background-color: #FBE1E1;
+    color: #B23A3A;
+}
+
+.badgeStatus.producao {
+    background-color: #DDEAF7;
+    color: #1D5FA8;
+}
+
+.badgeStatus.finalizado {
+    background-color: #DCF3E6;
+    color: #1E8A55;
+}
+
+.badgeStatus:hover {
+    filter: brightness(0.95);
+}
+
+.acoesCartao > .btnPagamento,
+.acoesCartao > .btnDocumento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: .15s;
+    flex-shrink: 0;
+}
+
+.btnPagamento {
+    background-color: #FBE1E1;
+    color: #B23A3A;
+}
+
+.btnPagamento.pago {
+    background-color: #DCF3E6;
+    color: #1E8A55;
+}
+
+.btnPagamento:hover {
+    filter: brightness(0.95);
+}
+
+.btnDocumento {
+    background-color: var(--bg-app);
+    color: var(--gray-700);
+}
+
+.btnDocumento:hover {
+    background-color: var(--pink-primary);
+    color: white;
+}
+
+/* --- Colunas fixas a partir daqui, igual tabela de verdade --- */
+
+@media screen and (min-width: 700px) {
+    .cartaoVenda {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 70px 90px 140px 34px 34px;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .tabelaUltimosOrcamentos .cartaoVenda {
+        grid-template-columns: minmax(0, 1fr) 70px 90px 140px 34px;
+    }
+
+    .infoCartao,
+    .acoesCartao {
+        display: contents;
+    }
+
+    .idCliente {
+        overflow: hidden;
+    }
+
+    .selosCartao {
+        justify-content: flex-start;
+    }
+
+    .valorVenda {
+        text-align: right;
+    }
+
+    .badgeStatus {
+        justify-content: center;
+    }
+}
+
+@media screen and (max-width: 480px) {
     .ultimasVendas {
+        padding: 0 1rem 2.5rem;
         & h2 {
-            text-align: center;
-            color: #444;
-            font-size: 36px;
-            margin-top: 3rem;
-        }
-        & .tabelaUltimasVendas {
-            width: 80%;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            & .linha {
-                border: 1px solid rgb(255, 176, 189);
-                border-radius: 10px;
-                box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
-                width: 100%;
-                display: grid;
-                grid-template-columns: 1fr 60% 1fr 2fr 1fr 2fr;
-                font-size: 20px;
-                padding: 2px;
-                justify-content: center;
-                align-items: center;
-                & .id {
-                    color: #555;
-                }
-                & .cliente {
-                    text-align: left;
-                    margin: 0;
-                }
-                & .pendente {
-                    color: red;
-                    padding: 0 5px;
-                    border-radius: 100px;
-                }
-                & .producao {
-                    color: blue;
-                    padding: 0 5px;
-                    border-radius: 100px;
-                }
-                & .finalizado {
-                    color: green;
-                    padding: 0 5px;
-                    border-radius: 100px;
-                }
-                & .pago {
-                    color: green;
-                    padding: 0 5px;
-                    border-radius: 100px;
-                }
-                & .em-aberto {
-                    color: red;
-                    padding: 0 5px;
-                    font-size: 15px;
-                    border-radius: 100px;
-                }
-                & .click {
-                    cursor: pointer;
-                }
-            }
-        }
-        & .tabelaUltimosOrcamentos {
-            width: 80%;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            & .linha {
-                border: 1px solid rgb(255, 176, 189);
-                border-radius: 10px;
-                box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
-                width: 100%;
-                display: grid;
-                grid-template-columns: 1fr 60% 3fr 1fr 2fr;
-                font-size: 20px;
-                padding: 2px;
-                justify-content: center;
-                align-items: center;
-                & .id {
-                    color: #555;
-                }
-                & .cliente {
-                    text-align: left;
-                    margin: 0;
-                }
-                & .selos {
-                    display: flex;
-                    align-items: center;
-                    gap: 5px;
-                    justify-items: center
-                }
-            }
+            font-size: 1.2rem;
         }
     }
-    
-    @media screen and (max-width: 1000px) {
-        .ultimasVendas {
-            & .tabelaUltimasVendas, .tabelaUltimosOrcamentos {
-                & .linha {
-                    grid-template-columns: 40% 3fr 1fr 1fr 2fr;
-                    padding-left: 5px;
-                    & .id {
-                        display: none;
-                    }
-                }
-            }
-        }
+
+    .cartaoVenda {
+        padding: 8px 12px;
     }
-    
-    @media screen and (max-width: 700px) {
-        .ultimasVendas {
-            & .tabelaUltimasVendas, .tabelaUltimosOrcamentos {
-                width: 95vw;
-                overflow-x: auto;
-                padding-bottom: 10px;
-                & .linha {
-                    min-width: 750px;
-                    grid-template-columns: 300px 100px 100px 100px;
-                    & div {
-                        display: none !important;
-                        background-color: aqua;
-                    }
-                }
-            }
-        }
+
+    .infoCartao {
+        flex: 1 1 100%;
     }
-    
-    @media screen and (max-width: 450px) {
-        .ultimasVendas {
-            & .tabelaUltimasVendas, .tabelaUltimosOrcamentos {
-                width: 95vw;
-                overflow-x: auto;
-                padding-bottom: 10px;
-                & .linha {
-                    min-width: 750px;
-                    grid-template-columns: 300px 100px 100px 100px;
-                    & div {
-                        display: none !important;
-                    }
-                }
-            }
-        }
-    }
+}

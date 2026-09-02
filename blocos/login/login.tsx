@@ -23,7 +23,7 @@ export default function LoginBlock() {
         }
 
         try {
-            const res = await api.post('/auth/login', { login, senha });
+            const res = await api.post('/auth/login', { usuario: login, senha });
 
             const token = res.data.token || res.data;
             localStorage.setItem('@eg-personalizados:token', token);

@@ -1,12 +1,78 @@
-// @ts-ignore
 import './ultimasVendas.css'
 import { useEffect, useState } from 'react';
 import { api } from '../../axios';
 import Swal from 'sweetalert2';
 import type { Venda } from '../../types';
-import { Truck, CircleUser, Target, Banknote } from 'lucide-react';
+import { Truck, CircleUser, Target, Banknote, Download, ChevronDown } from 'lucide-react';
 import Loading from '../../componentes/loading/loading';
 
+function formatarValor(valor: number) {
+    return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    }).format(valor);
+}
+
+const LABEL_STATUS: Record<string, string> = {
+    pendente: 'Pendente',
+    producao: 'Em produção',
+    finalizado: 'Finalizado',
+}
+
+type CartaoVendaProps = {
+    venda: Venda
+    mostrarPagamento: boolean
+    onAlterarStatus: (id: number, statusAtual?: string) => void
+    onAlterarPagamento: (id: number, pagoAtual?: boolean) => void
+    onGerarDocumento: (venda: Venda) => void
+}
+
+function CartaoVenda({ venda: v, mostrarPagamento, onAlterarStatus, onAlterarPagamento, onGerarDocumento }: CartaoVendaProps) {
+    const concluido = mostrarPagamento && v.status === 'finalizado' && v.pago
+
+    return (
+        <div className='cartaoVenda' style={{ opacity: concluido ? .6 : 1 }}>
+            <div className='infoCartao'>
+                <span className='idCliente'>
+                    <span className='idVenda'>#{v.id}</span>
+                    <span className='nomeCliente'>{v.cliente}</span>
+                </span>
+
+                <span className='selosCartao'>
+                    {v.endereco && <span title='Tem entrega'><Truck size={14} /></span>}
+                    {v.contato && <span title='Tem contato'><CircleUser size={14} /></span>}
+                    {v.obs && <span title='Tem observação'><Target size={14} /></span>}
+                </span>
+
+                <span className='valorVenda'>{formatarValor(v.valor_total)}</span>
+            </div>
+
+            <div className='acoesCartao'>
+                <button
+                    className={`badgeStatus ${v.status}`}
+                    onClick={() => onAlterarStatus(v.id, v.status)}
+                >
+                    {LABEL_STATUS[v.status || ''] || v.status}
+                    <ChevronDown size={13} />
+                </button>
+
+                {mostrarPagamento && (
+                    <button
+                        className={`btnPagamento ${v.pago ? 'pago' : 'pendente'}`}
+                        onClick={() => onAlterarPagamento(v.id, v.pago)}
+                        title={v.pago ? 'Pago' : 'Marcar como pago'}
+                    >
+                        <Banknote size={15} />
+                    </button>
+                )}
+
+                <button className='btnDocumento' onClick={() => onGerarDocumento(v)} title='Gerar documento'>
+                    <Download size={15} />
+                </button>
+            </div>
+        </div>
+    )
+}
 
 export default function UltimasVendas() {
 
@@ -18,21 +84,10 @@ export default function UltimasVendas() {
         try {
             const res = await api.get('/vendas')
             setVendas(res.data.data)
-
-            console.log(res.data.data);
-
-
-        } catch (error) {
+        } catch {
             Swal.fire('Opa...', 'ocorreu um erro!!', 'error')
         }
 
-    }
-
-    function formatarValor(valor: number) {
-        return new Intl.NumberFormat('pt-BR', {
-            style: 'currency',
-            currency: 'BRL'
-        }).format(valor);
     }
 
     useEffect(() => {
@@ -113,7 +168,7 @@ export default function UltimasVendas() {
         });
     };
 
-    const gerarPrint = async (v: any) => {
+    const gerarPrint = async (v: Venda) => {
 
         setLoading(true)
 
@@ -142,59 +197,46 @@ export default function UltimasVendas() {
         }
     }
 
+    const vendasAtivas = vendas.filter((v) => !v.orcamento)
+    const orcamentosAtivos = vendas.filter((v) => v.orcamento)
 
     return <div className='ultimasVendas'>
 
         <Loading loading={loading} />
 
-        <h2>Ultimas vendas</h2>
+        <h2>Últimas vendas</h2>
 
         <div className="tabelaUltimasVendas">
+            {vendasAtivas.length === 0 && <p className='vazioVendas'>Nenhuma venda registrada ainda.</p>}
 
-            {vendas.map((v) => {
-
-                if (v.orcamento) return
-
-                return <div key={v.id} className='linha' style={{ opacity: v.status === 'finalizado' && v.pago ? '.5' : '1' }}>
-                    <p style={{ cursor: 'pointer' }} onClick={() => gerarPrint(v)} className='id'>{v.id}</p>
-                    <p className='cliente'>{v.cliente}</p>
-                    <p onClick={() => alterarStatus(v.id, v.status)} style={{ cursor: 'pointer' }} className={v.status}>{v.status === 'producao' ? 'produção' : v.status}</p>
-                    <p onClick={() => alterarPagamento(v.id, v.pago)} style={{ cursor: 'pointer' }}>
-                        <Banknote color={v.pago ? 'green' : 'red'} size={30} />
-                    </p>
-                    <p className='total'>{formatarValor(v.valor_total)}</p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', justifyItems: 'center' }}>
-                        {v.endereco ? <Truck size={20} color='red' /> : null}
-                        {v.contato ? <CircleUser size={20} color='green' /> : null}
-                        {v.obs ? <Target size={20} color='blue' /> : null}
-                    </div>
-                </div>
-            })}
-
+            {vendasAtivas.map((v) => (
+                <CartaoVenda
+                    key={v.id}
+                    venda={v}
+                    mostrarPagamento
+                    onAlterarStatus={alterarStatus}
+                    onAlterarPagamento={alterarPagamento}
+                    onGerarDocumento={gerarPrint}
+                />
+            ))}
         </div>
 
-        <h2>Ultimos Orçamentos</h2>
+        <h2>Últimos orçamentos</h2>
 
         <div className="tabelaUltimosOrcamentos">
+            {orcamentosAtivos.length === 0 && <p className='vazioVendas'>Nenhum orçamento registrado ainda.</p>}
 
-            {vendas.map((v) => {
-
-                if (!v.orcamento) return
-
-                return <div key={v.id} className='linha' style={{ opacity: v.status === 'finalizado' && v.pago ? '.5' : '1' }}>
-                    <p style={{ cursor: 'pointer' }} onClick={() => gerarPrint(v)} className='id'>{v.id}</p>
-                    <p className='cliente'>{v.cliente}</p>
-                    <p onClick={() => alterarStatus(v.id, v.status)} style={{ cursor: 'pointer' }} className={v.status}>{v.status === 'producao' ? 'produção' : v.status}</p>
-                    <p className='total'>{formatarValor(v.valor_total)}</p>
-                    <div className='selos'>
-                        {v.endereco ? <Truck size={20} color='red' /> : null}
-                        {v.contato ? <CircleUser size={20} color='green' /> : null}
-                        {v.obs ? <Target size={20} color='blue' /> : null}
-                    </div>
-                </div>
-            })}
-
+            {orcamentosAtivos.map((v) => (
+                <CartaoVenda
+                    key={v.id}
+                    venda={v}
+                    mostrarPagamento={false}
+                    onAlterarStatus={alterarStatus}
+                    onAlterarPagamento={alterarPagamento}
+                    onGerarDocumento={gerarPrint}
+                />
+            ))}
         </div>
 
-    </div >
+    </div>
 }

@@ -1,4 +1,3 @@
-// @ts-ignore
 import './gerarVenda.css'
 import type { Produto } from "../../types"
 import { useState } from 'react'
@@ -120,6 +119,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
 
             <div className="orcamentoContainer">
 
+                <section className="blocoForm">
                 <h4>Dados dos clientes</h4>
                 <div className='tabela'>
                     <label>Nome do cliente *
@@ -157,9 +157,9 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
                     </label>
 
                 </div>
+                </section>
 
-                <br />
-
+                <section className="blocoForm">
                 <h4>Adicionar itens</h4>
                 <div className="tabela">
                     <label>Produtos
@@ -209,9 +209,9 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
                     </div>
 
                 </div>
+                </section>
 
-                <br />
-
+                <section className="blocoForm">
                 <h4>Dados adicionais</h4>
                 <div className='tabela'>
                     <div className='Dados'>
@@ -230,7 +230,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
                         </label>
 
                         <label>Total
-                            <input type="text" value={formatarValor(totalItens - ((totalItens / 100) * desconto) + txEntrega)} />
+                            <input type="text" readOnly value={formatarValor(totalItens - ((totalItens / 100) * desconto) + txEntrega)} />
                         </label>
                     </div>
 
@@ -242,6 +242,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
 
 
                 </div>
+                </section>
 
                 <button id='gerar' onClick={enviar}>
                     Gerar venda!!

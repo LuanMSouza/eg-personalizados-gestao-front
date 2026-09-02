@@ -4,6 +4,16 @@ export type Produto = {
     preco_venda: number;
     preco_custo: number;
     obs?: string;
+    descricao?: string;
+}
+
+export type ItemVenda = {
+    id: number;
+    venda_id: number;
+    produto_id?: number | null;
+    produto: string; // nome do produto no momento da venda
+    quantidade: number;
+    valor_unitario: number;
 }
 
 export type Venda = {
@@ -23,7 +33,7 @@ export type Venda = {
     obs?: string;
     orcamento?: boolean;
     validade?: string | Date;
-    venda_itens: Produto[]; // O tipo dos itens da venda
+    venda_itens: ItemVenda[]; // O tipo dos itens da venda
 }
 
 export type Imagens = {

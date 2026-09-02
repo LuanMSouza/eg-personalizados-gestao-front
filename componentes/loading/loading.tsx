@@ -1,4 +1,3 @@
-// @ts-ignore
 import './loading.css'
 
 export default function Loading({ loading }: { loading: boolean }) {

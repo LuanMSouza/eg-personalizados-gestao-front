@@ -1,4 +1,3 @@
-// @ts-ignorez
 import './listaDeProdutos.css'
 import { useState } from "react"
 import type { Produto } from "../../types"
