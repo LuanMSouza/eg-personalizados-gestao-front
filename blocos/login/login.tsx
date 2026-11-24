@@ -1,6 +1,6 @@
 import './login.css'
 import imagem from '../../src/assets/newLogo.webp'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../../axios'
 import Swal from 'sweetalert2'
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +8,19 @@ import { useNavigate } from 'react-router-dom';
 
 export default function LoginBlock() {
     const navigate = useNavigate();
+
+    // já logada: pula direto pro painel
+    // veio de um login vencido: avisa por que caiu aqui
+    useEffect(() => {
+        if (localStorage.getItem('@eg-personalizados:token')) {
+            navigate('/dashboard', { replace: true })
+            return
+        }
+        if (new URLSearchParams(window.location.search).get('expirou')) {
+            Swal.fire('Entra de novo', 'Seu acesso venceu. É só fazer login outra vez.', 'info')
+            window.history.replaceState(null, '', '/')
+        }
+    }, [navigate])
 
 
     const [login, setLogin] = useState('')

@@ -1,0 +1,457 @@
+/* Painel de um produto: fotos à esquerda, dados à direita (no celular, empilhado) */
+
+.painelCortina {
+    padding: 1.5rem;
+}
+
+.painelProduto {
+    width: 960px;
+    max-width: 100%;
+    max-height: 100%;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+}
+
+.painelProduto * {
+    margin: 0;
+}
+
+/* ---- topo ---- */
+
+.painelTopo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--gray-300);
+}
+
+.painelTopo > div {
+    min-width: 0;
+}
+
+.painelEtiqueta {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--pink-primary);
+}
+
+.painelTopo h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.painelFechar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--bg-app);
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.painelFechar:hover {
+    background: var(--pink-pale);
+    color: var(--pink-primary);
+}
+
+/* ---- corpo ---- */
+
+.painelCorpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.75rem;
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* ---- fotos ---- */
+
+.painelFotos {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+
+.fotoGrande {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-app);
+}
+
+.fotoGrande img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.seloCapa {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, .92);
+    color: var(--pink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
+}
+
+.excluirFotoGrande {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(38, 35, 42, .75);
+    color: white;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: .2s;
+}
+
+.excluirFotoGrande:hover {
+    background: #d33;
+}
+
+.semFotoGrande {
+    width: 100%;
+    height: 100%;
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--radius-md);
+    background: var(--pink-soft);
+    color: var(--pink-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 1rem;
+    text-align: center;
+    transition: .2s;
+}
+
+.semFotoGrande:hover {
+    border-color: var(--pink-primary);
+}
+
+.semFotoGrande strong {
+    font-size: 17px;
+}
+
+.semFotoGrande span {
+    font-size: 13px;
+    color: var(--gray-500);
+    max-width: 220px;
+}
+
+.miniaturas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
+}
+
+.miniatura {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    background: var(--bg-app);
+    cursor: pointer;
+    transition: .15s;
+}
+
+.miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.miniatura.ativa {
+    border-color: var(--pink-primary);
+}
+
+.miniatura.adicionar {
+    border: 2px dashed var(--gray-300);
+    color: var(--pink-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.miniatura.adicionar:hover {
+    border-color: var(--pink-primary);
+    background: var(--pink-soft);
+}
+
+.miniatura.enviando {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+}
+
+.miniatura.enviando span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid var(--pink-pale);
+    border-top-color: var(--pink-primary);
+    animation: girarPainel .8s linear infinite;
+}
+
+@keyframes girarPainel {
+    to { transform: rotate(360deg); }
+}
+
+.dicaFotos {
+    font-size: 13px;
+    color: var(--gray-500);
+}
+
+/* ---- dados ---- */
+
+.painelDados {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.painelDados label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray-700);
+    position: relative;
+}
+
+.painelDados label small {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.painelDados input,
+.painelDados textarea {
+    width: 100%;
+    background: var(--pink-soft);
+    border: 2px solid var(--pink-pale);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--gray-900);
+    outline: none;
+    transition: border-color .2s, background .2s;
+}
+
+.painelDados input:focus,
+.painelDados textarea:focus {
+    border-color: var(--pink-primary);
+    background: var(--white);
+}
+
+.painelDados textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.45;
+}
+
+.contador {
+    align-self: flex-end;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+.linhaPrecos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .8rem;
+}
+
+.lucro {
+    font-size: 14px;
+    color: var(--gray-500);
+    margin-top: -.4rem;
+}
+
+.lucro strong {
+    color: #2e8b57;
+}
+
+.lucro.negativo strong {
+    color: #d33;
+}
+
+.verNoSite {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pink-primary);
+    text-decoration: none;
+}
+
+.verNoSite:hover {
+    text-decoration: underline;
+}
+
+/* ---- rodapé ---- */
+
+.painelRodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-300);
+    background: var(--white);
+}
+
+.statusSalvo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+}
+
+.statusSalvo.pendente {
+    color: var(--pink-primary);
+}
+
+.painelBotoes {
+    display: flex;
+    gap: .6rem;
+    margin: 0;
+}
+
+.btnPrimario,
+.btnSecundario {
+    padding: 11px 24px;
+    border-radius: var(--radius-full);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+    border: 2px solid transparent;
+}
+
+.btnPrimario {
+    background: var(--pink-primary);
+    color: white;
+    box-shadow: var(--shadow-sm);
+}
+
+.btnPrimario:hover:not(:disabled) {
+    background: var(--pink-primary-dark);
+}
+
+.btnPrimario:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.btnSecundario {
+    background: var(--white);
+    color: var(--gray-700);
+    border-color: var(--gray-300);
+}
+
+.btnSecundario:hover {
+    border-color: var(--gray-500);
+}
+
+/* ---- celular ---- */
+
+@media screen and (max-width: 760px) {
+    .painelCortina {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    .painelProduto {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+    }
+
+    .painelTopo {
+        padding: .9rem 1rem;
+    }
+
+    .painelTopo h3 {
+        font-size: 19px;
+    }
+
+    .painelCorpo {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1rem;
+    }
+
+    .fotoGrande {
+        aspect-ratio: 4 / 3;
+    }
+
+    .painelRodape {
+        padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom));
+    }
+
+    .statusSalvo {
+        display: none;
+    }
+
+    .painelBotoes {
+        width: 100%;
+    }
+
+    .painelBotoes button {
+        flex: 1;
+    }
+}

@@ -5,10 +5,9 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../axios'
 import Swal from 'sweetalert2'
 import type { Produto, Venda } from '../../types'
-import { Image, FileText, ShoppingCart, Package, Clock, Wallet, ClipboardList, BarChart3 } from 'lucide-react'
+import { FileText, ShoppingCart, Package, Clock, Wallet, ClipboardList, BarChart3 } from 'lucide-react'
 import GerarOrcamento from '../../modais/gerarOrcamento/gerarOrcamento'
 import GerarVenda from '../../modais/gerarVenda/gerarVenda'
-import GerenciarImagens from '../../modais/gerenciarImagens/gerenciarImagens'
 
 function formatarValor(valor: number) {
     return new Intl.NumberFormat('pt-BR', {
@@ -23,7 +22,6 @@ export default function Hero() {
 
     const [modalGerarOrcamento, setModalGerarOrcamento] = useState(false)
     const [modalGerarVenda, setModalGerarVenda] = useState(false)
-    const [modalGerenciarImagens, setModalGerenciarImagens] = useState(false)
 
     const [produtos, setProdutos] = useState<Produto[]>([]);
     const [vendas, setVendas] = useState<Venda[]>([]);
@@ -31,7 +29,7 @@ export default function Hero() {
     const pegarProdutos = async () => {
         try {
             const res = await api.get('/produtos')
-            setProdutos((prev) => [...prev, ...res.data.data])
+            setProdutos(res.data.data)
 
         } catch {
             Swal.fire('Opa...', 'ocorreu um erro!!', 'error')
@@ -93,11 +91,6 @@ export default function Hero() {
             <h3 className='tituloAcoes'>O que você quer fazer?</h3>
 
             <div className='btns'>
-                <button className='acaoCard' onClick={() => setModalGerenciarImagens(true)}>
-                    <Image size={28} />
-                    Gerenciar Imagens
-                </button>
-
                 <button className='acaoCard destaque' onClick={() => setModalGerarOrcamento(true)}>
                     <FileText size={28} />
                     Gerar orçamento
@@ -110,7 +103,7 @@ export default function Hero() {
 
                 <button className='acaoCard' onClick={() => nav('/produtos')}>
                     <Package size={28} />
-                    Produtos
+                    Produtos e fotos
                 </button>
 
                 <button className='acaoCard' onClick={() => nav('/relatorios')}>
@@ -128,11 +121,6 @@ export default function Hero() {
                 <GerarVenda
                     sair={() => setModalGerarVenda(false)}
                     produtos={produtos} />}
-
-            {modalGerenciarImagens &&
-                <GerenciarImagens
-                    produtos={produtos}
-                    sair={() => setModalGerenciarImagens(false)} />}
 
         </section>
     )

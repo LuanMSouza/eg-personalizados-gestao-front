@@ -3,8 +3,8 @@ export type Produto = {
     nome: string;
     preco_venda: number;
     preco_custo: number;
-    obs?: string;
-    descricao?: string;
+    obs?: string | null;
+    descricao?: string | null;
 }
 
 export type ItemVenda = {
@@ -38,6 +38,7 @@ export type Venda = {
 
 export type Imagens = {
     id: number
+    produto_id: number | null
     img_url: string
     produtos: {
         nome: string
