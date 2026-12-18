@@ -4,6 +4,7 @@ import Dashboard from './pages/dashboard';
 import Produtos from './pages/produtos';
 import Relatorios from './pages/relatorios';
 import { PrivateRoute } from './components/PrivateRoute';
+import NaoEncontrada from './pages/nao-encontrada';
 
 export const router = createBrowserRouter([
     {
@@ -25,6 +26,10 @@ export const router = createBrowserRouter([
                 <Produtos />
             </PrivateRoute>
         ),
+    },
+    {
+        path: "*",
+        element: <NaoEncontrada />,
     },
     {
         path: "/relatorios",
