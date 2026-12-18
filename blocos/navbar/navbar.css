@@ -36,6 +36,32 @@ nav {
         }
     }
 
+    & .linksNav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
+
+    & .linkNav {
+        text-decoration: none;
+        color: var(--gray-700);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 9px 16px;
+        border-radius: var(--radius-full);
+        transition: .2s;
+        white-space: nowrap;
+        &:hover {
+            background-color: var(--pink-soft);
+            color: var(--pink-primary-dark);
+        }
+        &.ativo {
+            background-color: var(--pink-primary);
+            color: white;
+        }
+    }
+
     img {
         height: 3rem;
         border-radius: 50%;
@@ -64,8 +90,19 @@ nav {
 @media screen and (max-width: 480px) {
     nav {
         padding: 10px 1.2rem;
+        flex-wrap: wrap;
         & .textoMarca span {
             font-size: 11px;
+        }
+        & .linksNav {
+            order: 3;
+            width: 100%;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        & .linkNav {
+            font-size: 13px;
+            padding: 8px 14px;
         }
         & button {
             font-size: 13px;

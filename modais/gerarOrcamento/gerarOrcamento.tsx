@@ -1,9 +1,10 @@
 import './gerarOrcamento.css'
 import type { Produto } from "../../types"
 import { useState } from 'react'
-import Swal from 'sweetalert2'
 import { api } from '../../axios'
 import Loading from '../../componentes/loading/loading'
+import { SwalRosa } from '../../utils/swal'
+import { mascararTelefone, digitosTelefone } from '../../utils/mascaras'
 
 type GerarOrcamentoProps = {
     sair: () => void
@@ -18,6 +19,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
     const dataFutura = new Date()
     dataFutura.setDate(hoje.getDate() + 7)
     const formatar = (d: Date) => d.toISOString().split('T')[0]
+    const validadeInicial = formatar(dataFutura)
 
 
     // Dados clientes
@@ -25,7 +27,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
     const [whatsapp, setWhatsapp] = useState('')
     const [endereco, setEndereco] = useState('')
     const [entrega, setEntrega] = useState(false)
-    const [validade, setValidade] = useState(formatar(dataFutura))
+    const [validade, setValidade] = useState(validadeInicial)
 
     // Produtos
     const [produtoEmCadastro, setProdutoEmCadastro] = useState<string | number>('')
@@ -40,9 +42,55 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
     const [txEntrga, setTxEntrega] = useState(0)
     const [observacao, setObservacao] = useState('')
 
+    const formularioLimpo = !nome && !whatsapp && !endereco && !entrega && validade === validadeInicial
+        && produtosAdicionados.length === 0 && !produtoEmCadastro && !quantidade && !valorUnt
+        && desconto === 0 && txEntrga === 0 && !observacao
+
+    const limparFormulario = () => {
+        setNome('')
+        setWhatsapp('')
+        setEndereco('')
+        setEntrega(false)
+        setValidade(validadeInicial)
+        setProdutoEmCadastro('')
+        setQuantidade('')
+        setValorUnt('')
+        setProdutosAdicionados([])
+        setDesconto(0)
+        setTxEntrega(0)
+        setObservacao('')
+    }
+
+    // Fechar com dados preenchidos pede confirmação, igual ao painel de produto
+    const fechar = async () => {
+        if (!formularioLimpo) {
+            const r = await SwalRosa.fire({
+                title: 'Sair sem salvar?',
+                text: 'As informações que você preencheu vão se perder.',
+                icon: 'warning',
+                showDenyButton: true,
+                confirmButtonText: 'Sair mesmo assim',
+                denyButtonText: 'Continuar preenchendo',
+                confirmButtonColor: '#85818C',
+                denyButtonColor: '#D94685',
+            })
+            if (!r.isConfirmed) return
+        }
+        sair()
+    }
+
+    const selecionarProduto = (nomeProduto: string) => {
+        setProdutoEmCadastro(nomeProduto)
+
+        const produto = produtos.find((p) => p.nome === nomeProduto)
+        if (produto) {
+            setValorUnt(produto.preco_venda)
+        }
+    }
+
     const adicionarProduto = () => {
         if (!produtoEmCadastro || !quantidade || !valorUnt) {
-            Swal.fire('Opa...', 'Insira todos os campos antes de adicionar', 'warning')
+            SwalRosa.fire('Opa...', 'Insira todos os campos antes de adicionar', 'warning')
             return
         }
 
@@ -77,7 +125,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
     const enviar = async () => {
 
         if (!nome || !validade || produtosAdicionados.length == 0 || entrega && !endereco) {
-            Swal.fire('Opa...', 'Estão faltando informações importantes!!', 'warning')
+            SwalRosa.fire('Opa...', 'Estão faltando informações importantes!!', 'warning')
             return
         }
 
@@ -98,30 +146,41 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
             endereco
         }
 
-        const res = await api.post('/gerar/orcamento', dadosParaOBack)
+        try {
+            const res = await api.post('/gerar/orcamento', dadosParaOBack)
 
-        const base64Image = res.data.image; // A string que você viu no log
+            const base64Image = res.data.image; // A string que você viu no log
 
-        const link = document.createElement('a');
+            const link = document.createElement('a');
 
-        link.href = base64Image;
-        link.download = `orcamento_${Date.now()}.png`; // Nome que terá o arquivo
+            link.href = base64Image;
+            link.download = `orcamento_${Date.now()}.png`; // Nome que terá o arquivo
 
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
 
-        setLoading(false)
+            await SwalRosa.fire({ title: 'Orçamento gerado!', icon: 'success', timer: 1400, showConfirmButton: false })
+
+            limparFormulario()
+            sair()
+
+        } catch (error) {
+            console.error(error)
+            SwalRosa.fire('Não foi dessa vez', 'Aconteceu um problema e o orçamento NÃO foi salvo. Suas informações continuam aqui, é só tentar de novo.', 'error')
+        } finally {
+            setLoading(false)
+        }
 
 
     }
 
-    return <div className="Cortina" onClick={sair}>
+    return <div className="Cortina" onClick={fechar}>
 
         <Loading loading={loading} />
 
         <div className="Container" onClick={(e) => e.stopPropagation()}>
-            <button onClick={sair} className="sair">X</button>
+            <button onClick={fechar} className="sair">X</button>
             <h3 className="TituloModal">Gerar Orçamentos!!</h3>
 
             <div className="orcamentoContainer">
@@ -134,7 +193,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
                     </label>
 
                     <label>Whatsapp
-                        <input type="text" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+                        <input type="text" inputMode="tel" placeholder="(00) 00000-0000" value={mascararTelefone(whatsapp)} onChange={(e) => setWhatsapp(digitosTelefone(e.target.value))} />
                     </label>
 
                     <label>
@@ -163,7 +222,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
                 <h4>Adicionar itens</h4>
                 <div className="tabela">
                     <label>Produtos
-                        <select onChange={(e) => setProdutoEmCadastro(e.target.value)} value={produtoEmCadastro}>
+                        <select onChange={(e) => selecionarProduto(e.target.value)} value={produtoEmCadastro}>
                             <option disabled value="">Selecione um produto...</option>
 
                             {produtos.map((p) => {
@@ -181,7 +240,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
                         <label>Quantidade
                             <input value={quantidade ? quantidade : ''} type="number" onChange={(e) => setQuantidade(e.target.value)} />
                         </label>
-                        <label>Valor-unt
+                        <label>Preço de cada um
                             <input type="number" value={valorUnt ? valorUnt : ''} onChange={(e) => setValorUnt(e.target.value)} />
                         </label>
 
@@ -226,7 +285,7 @@ export default function GerarOrcamento({ sair, produtos }: GerarOrcamentoProps) 
 
                     <div className='Dados'>
                         <label>Taxa de entrega
-                            <input type="number" disabled={!entrega} value={txEntrga} onChange={(e) => setTxEntrega(Number(e.target.value))} />
+                            <input type="number" inputMode="decimal" disabled={!entrega} value={txEntrga} onChange={(e) => setTxEntrega(Number(e.target.value))} />
                         </label>
 
                         <label>Total

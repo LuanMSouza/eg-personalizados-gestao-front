@@ -1,16 +1,27 @@
 import './ultimasVendas.css'
 import { useEffect, useState } from 'react';
 import { api } from '../../axios';
-import Swal from 'sweetalert2';
 import type { Venda } from '../../types';
-import { Truck, CircleUser, Target, Banknote, Download, ChevronDown } from 'lucide-react';
+import { Truck, CircleUser, Target, Banknote, Download, ChevronDown, Search } from 'lucide-react';
 import Loading from '../../componentes/loading/loading';
+import { SwalRosa } from '../../utils/swal';
 
 function formatarValor(valor: number) {
     return new Intl.NumberFormat('pt-BR', {
         style: 'currency',
         currency: 'BRL'
     }).format(valor);
+}
+
+function formatarData(data?: string | Date) {
+    if (!data) return ''
+    const d = new Date(data)
+    if (isNaN(d.getTime())) return ''
+    return d.toLocaleDateString('pt-BR')
+}
+
+function normalizarTexto(texto: string) {
+    return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 const LABEL_STATUS: Record<string, string> = {
@@ -29,6 +40,7 @@ type CartaoVendaProps = {
 
 function CartaoVenda({ venda: v, mostrarPagamento, onAlterarStatus, onAlterarPagamento, onGerarDocumento }: CartaoVendaProps) {
     const concluido = mostrarPagamento && v.status === 'finalizado' && v.pago
+    const dataVenda = formatarData(v.created_at)
 
     return (
         <div className='cartaoVenda' style={{ opacity: concluido ? .6 : 1 }}>
@@ -36,6 +48,7 @@ function CartaoVenda({ venda: v, mostrarPagamento, onAlterarStatus, onAlterarPag
                 <span className='idCliente'>
                     <span className='idVenda'>#{v.id}</span>
                     <span className='nomeCliente'>{v.cliente}</span>
+                    {dataVenda && <span className='dataVenda'>{dataVenda}</span>}
                 </span>
 
                 <span className='selosCartao'>
@@ -62,12 +75,14 @@ function CartaoVenda({ venda: v, mostrarPagamento, onAlterarStatus, onAlterarPag
                         onClick={() => onAlterarPagamento(v.id, v.pago)}
                         title={v.pago ? 'Pago' : 'Marcar como pago'}
                     >
-                        <Banknote size={15} />
+                        <Banknote size={16} />
+                        {v.pago ? 'Pago' : 'Pagar'}
                     </button>
                 )}
 
                 <button className='btnDocumento' onClick={() => onGerarDocumento(v)} title='Gerar documento'>
-                    <Download size={15} />
+                    <Download size={16} />
+                    Documento
                 </button>
             </div>
         </div>
@@ -80,12 +95,16 @@ export default function UltimasVendas() {
 
     const [loading, setLoading] = useState(false)
 
+    const [busca, setBusca] = useState('')
+    const [limiteVendas, setLimiteVendas] = useState(10)
+    const [limiteOrcamentos, setLimiteOrcamentos] = useState(10)
+
     const pegarVendas = async () => {
         try {
             const res = await api.get('/vendas')
             setVendas(res.data.data)
         } catch {
-            Swal.fire('Opa...', 'ocorreu um erro!!', 'error')
+            SwalRosa.fire('Opa...', 'ocorreu um erro!!', 'error')
         }
 
     }
@@ -94,40 +113,28 @@ export default function UltimasVendas() {
         pegarVendas()
     }, [])
 
-    const alterarPagamento = (id: number, pagoAtual?: boolean) => {
+    // Um toque só: marca/desmarca o pagamento direto, sem confirmação
+    const alterarPagamento = async (id: number, pagoAtual?: boolean) => {
         const novoStatusPago = !pagoAtual;
 
-        Swal.fire({
-            title: 'Tem certeza?',
-            text: `Deseja alterar a situação desse pedido para ${novoStatusPago ? 'Pago' : 'Pendente'}?`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Sim, alterar!',
-            cancelButtonText: 'Cancelar'
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await api.put(`/vendas/${id}`, { pago: novoStatusPago });
+        try {
+            await api.put(`/vendas/${id}`, { pago: novoStatusPago });
 
-                    setVendas((prev) =>
-                        prev.map((v) =>
-                            v.id === id ? { ...v, pago: novoStatusPago } : v
-                        )
-                    );
+            setVendas((prev) =>
+                prev.map((v) =>
+                    v.id === id ? { ...v, pago: novoStatusPago } : v
+                )
+            );
 
-                    Swal.fire('Sucesso!', 'Status de pagamento atualizado.', 'success');
-                } catch (error) {
-                    console.error(error);
-                    Swal.fire('Erro', 'Não foi possível alterar o pagamento.', 'error');
-                }
-            }
-        });
+            SwalRosa.fire({ title: novoStatusPago ? 'Marcado como pago!' : 'Marcado como pendente', icon: 'success', timer: 1200, showConfirmButton: false });
+        } catch (error) {
+            console.error(error);
+            SwalRosa.fire('Erro', 'Não foi possível alterar o pagamento.', 'error');
+        }
     };
 
     const alterarStatus = (id: number, statusAtual?: string) => {
-        Swal.fire({
+        SwalRosa.fire({
             title: 'Atualizar Status',
             text: 'Selecione o novo status do pedido:',
             icon: 'info',
@@ -159,10 +166,10 @@ export default function UltimasVendas() {
                         )
                     );
 
-                    Swal.fire('Sucesso!', `Pedido agora está em: ${novoStatus}`, 'success');
+                    SwalRosa.fire({ title: 'Status atualizado!', text: `Pedido agora está em: ${LABEL_STATUS[novoStatus] || novoStatus}`, icon: 'success', timer: 1200, showConfirmButton: false });
                 } catch (error) {
                     console.error(error);
-                    Swal.fire('Erro', 'Não foi possível atualizar o status.', 'error');
+                    SwalRosa.fire('Erro', 'Não foi possível atualizar o status.', 'error');
                 }
             }
         });
@@ -187,29 +194,47 @@ export default function UltimasVendas() {
             link.click();
             document.body.removeChild(link);
 
-            Swal.fire('Sucesso!', 'Imagem baixada com sucesso.', 'success');
+            SwalRosa.fire({ title: 'Imagem baixada!', icon: 'success', timer: 1200, showConfirmButton: false });
 
         } catch (error) {
             console.error(error);
-            Swal.fire('Erro', 'Não foi possível gerar a imagem para download.', 'error');
+            SwalRosa.fire('Erro', 'Não foi possível gerar a imagem para download.', 'error');
         } finally {
             setLoading(false)
         }
     }
 
-    const vendasAtivas = vendas.filter((v) => !v.orcamento)
-    const orcamentosAtivos = vendas.filter((v) => v.orcamento)
+    const termoBusca = normalizarTexto(busca.trim())
+    const combinaBusca = (v: Venda) => !termoBusca || normalizarTexto(v.cliente || '').includes(termoBusca)
+
+    // Vendas e orçamentos vêm da mesma lista (a flag separa) e a busca/limite
+    // são aplicados por seção, para um nunca roubar o lugar do outro
+    const vendasFiltradas = vendas.filter((v) => !v.orcamento && combinaBusca(v))
+    const orcamentosFiltrados = vendas.filter((v) => v.orcamento && combinaBusca(v))
+
+    const vendasVisiveis = vendasFiltradas.slice(0, limiteVendas)
+    const orcamentosVisiveis = orcamentosFiltrados.slice(0, limiteOrcamentos)
 
     return <div className='ultimasVendas'>
 
         <Loading loading={loading} />
 
+        <div className='buscaVendas'>
+            <Search size={18} />
+            <input
+                type="text"
+                placeholder='Buscar por nome da cliente...'
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+            />
+        </div>
+
         <h2>Últimas vendas</h2>
 
         <div className="tabelaUltimasVendas">
-            {vendasAtivas.length === 0 && <p className='vazioVendas'>Nenhuma venda registrada ainda.</p>}
+            {vendasFiltradas.length === 0 && <p className='vazioVendas'>{termoBusca ? 'Nenhuma venda encontrada para essa busca.' : 'Nenhuma venda registrada ainda.'}</p>}
 
-            {vendasAtivas.map((v) => (
+            {vendasVisiveis.map((v) => (
                 <CartaoVenda
                     key={v.id}
                     venda={v}
@@ -221,12 +246,16 @@ export default function UltimasVendas() {
             ))}
         </div>
 
+        {vendasFiltradas.length > limiteVendas && (
+            <button className='btnVerMais' onClick={() => setLimiteVendas((l) => l + 10)}>Ver mais vendas</button>
+        )}
+
         <h2>Últimos orçamentos</h2>
 
         <div className="tabelaUltimosOrcamentos">
-            {orcamentosAtivos.length === 0 && <p className='vazioVendas'>Nenhum orçamento registrado ainda.</p>}
+            {orcamentosFiltrados.length === 0 && <p className='vazioVendas'>{termoBusca ? 'Nenhum orçamento encontrado para essa busca.' : 'Nenhum orçamento registrado ainda.'}</p>}
 
-            {orcamentosAtivos.map((v) => (
+            {orcamentosVisiveis.map((v) => (
                 <CartaoVenda
                     key={v.id}
                     venda={v}
@@ -237,6 +266,10 @@ export default function UltimasVendas() {
                 />
             ))}
         </div>
+
+        {orcamentosFiltrados.length > limiteOrcamentos && (
+            <button className='btnVerMais' onClick={() => setLimiteOrcamentos((l) => l + 10)}>Ver mais orçamentos</button>
+        )}
 
     </div>
 }

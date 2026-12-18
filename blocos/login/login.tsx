@@ -2,8 +2,9 @@ import './login.css'
 import imagem from '../../src/assets/newLogo.webp'
 import { useEffect, useState } from 'react'
 import { api } from '../../axios'
-import Swal from 'sweetalert2'
 import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
+import { SwalRosa } from '../../utils/swal';
 
 
 export default function LoginBlock() {
@@ -17,7 +18,7 @@ export default function LoginBlock() {
             return
         }
         if (new URLSearchParams(window.location.search).get('expirou')) {
-            Swal.fire('Entra de novo', 'Seu acesso venceu. É só fazer login outra vez.', 'info')
+            SwalRosa.fire('Entra de novo', 'Seu acesso venceu. É só fazer login outra vez.', 'info')
             window.history.replaceState(null, '', '/')
         }
     }, [navigate])
@@ -25,15 +26,19 @@ export default function LoginBlock() {
 
     const [login, setLogin] = useState('')
     const [senha, setSenha] = useState('')
+    const [mostrarSenha, setMostrarSenha] = useState(false)
+    const [enviando, setEnviando] = useState(false)
 
 
     const loginEnviar = async (e: React.FormEvent) => {
         e.preventDefault()
 
         if (!login || !senha) {
-            Swal.fire('Atenção!!', 'Insira um login e uma senha para continuar', 'error')
+            SwalRosa.fire('Atenção!!', 'Insira um login e uma senha para continuar', 'error')
             return
         }
+
+        setEnviando(true)
 
         try {
             const res = await api.post('/auth/login', { usuario: login, senha });
@@ -45,10 +50,12 @@ export default function LoginBlock() {
 
         } catch (error: any) {
             if (error.response?.status === 401) {
-                Swal.fire('Opa...', 'Usuário ou senha inválidos!!', 'warning');
+                SwalRosa.fire('Opa...', 'Usuário ou senha inválidos!!', 'warning');
             } else {
-                Swal.fire('Erro', 'Ocorreu um erro inesperado no servidor.', 'error');
+                SwalRosa.fire('Erro', 'Ocorreu um erro inesperado no servidor.', 'error');
             }
+        } finally {
+            setEnviando(false)
         }
     }
 
@@ -64,17 +71,29 @@ export default function LoginBlock() {
                 <input
                     value={login}
                     onChange={(e) => setLogin(e.target.value)}
-                    type="text" />
+                    type="text"
+                    autoComplete="username" />
             </label>
 
             <label>Senha
-                <input
-                    value={senha}
-                    onChange={(e) => setSenha(e.target.value)}
-                    type="password" />
+                <div className='campoSenha'>
+                    <input
+                        value={senha}
+                        onChange={(e) => setSenha(e.target.value)}
+                        type={mostrarSenha ? 'text' : 'password'}
+                        autoComplete="current-password" />
+                    <button
+                        type='button'
+                        className='btnOlho'
+                        onClick={() => setMostrarSenha((v) => !v)}
+                        aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                    >
+                        {mostrarSenha ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </button>
+                </div>
             </label>
 
-            <button type='submit'>Entrar!!</button>
+            <button type='submit' disabled={enviando}>{enviando ? 'Entrando...' : 'Entrar!!'}</button>
         </form>
 
 

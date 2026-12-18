@@ -1,9 +1,10 @@
 import './gerarVenda.css'
 import type { Produto } from "../../types"
 import { useState } from 'react'
-import Swal from 'sweetalert2'
 import { api } from '../../axios'
 import Loading from '../../componentes/loading/loading'
+import { SwalRosa } from '../../utils/swal'
+import { mascararTelefone, digitosTelefone } from '../../utils/mascaras'
 
 type GerarVendaProps = {
     sair: () => void
@@ -34,9 +35,55 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
     const [txEntrega, setTxEntrega] = useState(0)
     const [observacao, setObservacao] = useState('')
 
+    const formularioLimpo = !nome && !whatsapp && !endereco && !entrega && !estaPago
+        && produtosAdicionados.length === 0 && !produtoEmCadastro && !quantidade && !valorUnt
+        && desconto === 0 && txEntrega === 0 && !observacao
+
+    const limparFormulario = () => {
+        setNome('')
+        setWhatsapp('')
+        setEndereco('')
+        setEntrega(false)
+        setEstaPago(false)
+        setProdutoEmCadastro('')
+        setQuantidade('')
+        setValorUnt('')
+        setProdutosAdicionados([])
+        setDesconto(0)
+        setTxEntrega(0)
+        setObservacao('')
+    }
+
+    // Fechar com dados preenchidos pede confirmação, igual ao painel de produto
+    const fechar = async () => {
+        if (!formularioLimpo) {
+            const r = await SwalRosa.fire({
+                title: 'Sair sem salvar?',
+                text: 'As informações que você preencheu vão se perder.',
+                icon: 'warning',
+                showDenyButton: true,
+                confirmButtonText: 'Sair mesmo assim',
+                denyButtonText: 'Continuar preenchendo',
+                confirmButtonColor: '#85818C',
+                denyButtonColor: '#D94685',
+            })
+            if (!r.isConfirmed) return
+        }
+        sair()
+    }
+
+    const selecionarProduto = (nomeProduto: string) => {
+        setProdutoEmCadastro(nomeProduto)
+
+        const produto = produtos.find((p) => p.nome === nomeProduto)
+        if (produto) {
+            setValorUnt(produto.preco_venda)
+        }
+    }
+
     const adicionarProduto = () => {
         if (!produtoEmCadastro || !quantidade || !valorUnt) {
-            Swal.fire('Opa...', 'Insira todos os campos antes de adicionar', 'warning')
+            SwalRosa.fire('Opa...', 'Insira todos os campos antes de adicionar', 'warning')
             return
         }
 
@@ -69,12 +116,11 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
     const enviar = async () => {
 
         if (!nome || produtosAdicionados.length == 0 || entrega && !endereco) {
-            Swal.fire('Opa...', 'Estão faltando informações importantes!!', 'warning')
+            SwalRosa.fire('Opa...', 'Estão faltando informações importantes!!', 'warning')
             return
         }
 
         setLoading(true)
-
 
         const dadosParaOBack = {
             nome,
@@ -90,31 +136,40 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
             endereco
         }
 
+        try {
+            const res = await api.post('/gerar/venda', dadosParaOBack)
+
+            const base64Image = res.data.image;
+
+            const link = document.createElement('a');
+
+            link.href = base64Image;
+            link.download = `venda_${Date.now()}.png`;
 
 
-        const res = await api.post('/gerar/venda', dadosParaOBack)
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
 
-        const base64Image = res.data.image;
+            await SwalRosa.fire({ title: 'Venda gerada!', icon: 'success', timer: 1400, showConfirmButton: false })
 
-        const link = document.createElement('a');
+            limparFormulario()
+            sair()
 
-        link.href = base64Image;
-        link.download = `orcamento_${Date.now()}.png`;
-
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setLoading(false)
+        } catch (error) {
+            console.error(error)
+            SwalRosa.fire('Não foi dessa vez', 'Aconteceu um problema e a venda NÃO foi salva. Suas informações continuam aqui, é só tentar de novo.', 'error')
+        } finally {
+            setLoading(false)
+        }
     }
 
-    return <div className="Cortina" onClick={sair}>
+    return <div className="Cortina" onClick={fechar}>
 
         <Loading loading={loading} />
 
         <div className="Container" onClick={(e) => e.stopPropagation()}>
-            <button onClick={sair} className="sair">X</button>
+            <button onClick={fechar} className="sair">X</button>
             <h3 className="TituloModal">Gerar Venda!!</h3>
 
             <div className="orcamentoContainer">
@@ -127,7 +182,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
                     </label>
 
                     <label>Whatsapp
-                        <input type="text" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+                        <input type="text" inputMode="tel" placeholder="(00) 00000-0000" value={mascararTelefone(whatsapp)} onChange={(e) => setWhatsapp(digitosTelefone(e.target.value))} />
                     </label>
 
                     <label>
@@ -163,7 +218,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
                 <h4>Adicionar itens</h4>
                 <div className="tabela">
                     <label>Produtos
-                        <select onChange={(e) => setProdutoEmCadastro(e.target.value)} value={produtoEmCadastro}>
+                        <select onChange={(e) => selecionarProduto(e.target.value)} value={produtoEmCadastro}>
                             <option disabled value="">Selecione um produto...</option>
 
                             {produtos.map((p) => {
@@ -181,7 +236,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
                         <label>Quantidade
                             <input value={quantidade ? quantidade : ''} type="number" onChange={(e) => setQuantidade(e.target.value)} />
                         </label>
-                        <label>Valor-unt
+                        <label>Preço de cada um
                             <input type="number" value={valorUnt ? valorUnt : ''} onChange={(e) => setValorUnt(e.target.value)} />
                         </label>
 
@@ -226,7 +281,7 @@ export default function GerarVenda({ sair, produtos }: GerarVendaProps) {
 
                     <div className='Dados'>
                         <label>Taxa de entrega
-                            <input type="number" disabled={!entrega} value={txEntrega} onChange={(e) => setTxEntrega(Number(e.target.value))} />
+                            <input type="number" inputMode="decimal" disabled={!entrega} value={txEntrega} onChange={(e) => setTxEntrega(Number(e.target.value))} />
                         </label>
 
                         <label>Total

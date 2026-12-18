@@ -201,6 +201,18 @@
         min-width: 0 !important;
         overflow-x: auto;
     }
+
+    .tabela {
+        grid-template-columns: 1fr !important;
+    }
+
+    .Dados {
+        flex-direction: column;
+    }
+
+    #obs, .adc-produto, .ProdutoExibir {
+        grid-column: span 1 !important;
+    }
 }
 
 @media screen and (max-width: 600px) {

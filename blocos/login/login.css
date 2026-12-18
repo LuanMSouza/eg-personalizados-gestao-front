@@ -56,6 +56,37 @@
             }
         }
     }
+    & .campoSenha {
+        position: relative;
+        width: 100%;
+        & input {
+            padding-right: 3.2rem;
+        }
+    }
+    & .btnOlho {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        min-height: 40px;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        border-radius: 50%;
+        color: var(--gray-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        &:hover {
+            background: var(--pink-pale);
+            color: var(--pink-primary-dark);
+        }
+    }
     & button {
         width: 100%;
         padding: 12px;
@@ -71,6 +102,10 @@
         transition: .2s;
         &:hover {
             background-color: var(--pink-primary-dark);
+        }
+        &:disabled {
+            opacity: .65;
+            cursor: wait;
         }
     }
 }
